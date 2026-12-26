@@ -43,8 +43,9 @@ jobs:
       - uses: Homebrew/actions/setup-homebrew@8cb84bb24421587dec8b6428eaff69339e71b29c # main
       - name: Trust the tap
         run: brew trust --tap firstier-ai/tap
+      # The formula only: for a whole tap `brew style` also holds our own shell scripts to the style of Homebrew's shell code.
       - name: Style
-        run: brew style firstier-ai/tap
+        run: brew style firstier-ai/tap/firstier
       - name: Audit
         run: brew audit --strict --online firstier-ai/tap/firstier
 
