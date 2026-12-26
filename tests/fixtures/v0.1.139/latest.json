@@ -1,0 +1,37 @@
+{
+  "version": "0.1.139",
+  "files": [
+    {
+      "name": "firstier-linux-arm64",
+      "os": "linux",
+      "arch": "arm64",
+      "path": "v0.1.139/firstier-linux-arm64",
+      "sha256": "8b2c61553d0db74f1fb9243b90c6b865b423704af05285bf3cc788284922b7c7",
+      "size": 12845704
+    },
+    {
+      "name": "firstier-linux-x64",
+      "os": "linux",
+      "arch": "x86_64",
+      "path": "v0.1.139/firstier-linux-x64",
+      "sha256": "ef53579e5ca09141776038a90697616c398c77c60e7d5aef26d5fddedf5bd732",
+      "size": 13636136
+    },
+    {
+      "name": "firstier-macos-universal",
+      "os": "macos",
+      "arch": "universal",
+      "path": "v0.1.139/firstier-macos-universal",
+      "sha256": "2a00d849aea6d63d56decf98512cdbad35514f8e258f3bd1c8fabaf2200b0462",
+      "size": 23645264
+    },
+    {
+      "name": "firstier-windows-x64.exe",
+      "os": "windows",
+      "arch": "x86_64",
+      "path": "v0.1.139/firstier-windows-x64.exe",
+      "sha256": "a14f77bf5ccf8e3a0c551b8f3424454cc2316fa8cbf15414334c38f39989750d",
+      "size": 19040112
+    }
+  ]
+}
