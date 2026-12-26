@@ -19,7 +19,8 @@ import urllib.request
 
 BASE_URL = "https://downloads.firstier.ai/cli"
 PUBLIC_KEY = "RWSAWzh4qnF9wwxfh7ZPlrizHkOV6mQ7Wm41RXMoYlpnlGOVq/9+SQEF"
-ASSETS = ("firstier-macos-universal", "firstier-linux-arm64", "firstier-linux-x64")
+# How often the formula names each program: the universal macOS program serves both on_arm and on_intel.
+ASSETS = {"firstier-macos-universal": 2, "firstier-linux-arm64": 1, "firstier-linux-x64": 1}
 VERSION = re.compile(r"^[0-9]+\.[0-9]+\.[0-9]+$")
 MAX_BYTES = 64 * 1024
 
@@ -93,9 +94,10 @@ def rewrite(text, version, sums):
         pattern = re.compile(
             r'(url "' + re.escape(BASE_URL) + r'/v)[0-9.]+(/' + re.escape(asset) + r'"\n\s*sha256 ")[0-9a-f]{64}(")'
         )
+        expected = ASSETS[asset]
         text, n = pattern.subn(lambda m: f"{m.group(1)}{version}{m.group(2)}{digest}{m.group(3)}", text)
-        if n != 1:
-            raise Refused(f"the formula has no single url and sha256 for {asset}")
+        if n != expected:
+            raise Refused(f"the formula names {asset} {n} times with url and sha256, not {expected}")
     return text
 
 
@@ -103,6 +105,9 @@ def current_version(text):
     m = re.search(r'(?m)^  version "([0-9.]+)"$', text)
     if not m:
         raise Refused("the formula has no version line")
+    urls = set(re.findall(r'url "' + re.escape(BASE_URL) + r'/v([0-9.]+)/', text))
+    if urls != {m.group(1)}:
+        raise Refused(f"the version line {m.group(1)} and the versions in the urls {sorted(urls)} differ")
     return m.group(1)
 
 
