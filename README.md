@@ -34,8 +34,8 @@ Run `firstier setup` again after an upgrade: the hook names the path of the inst
 version in it, and a hook that names a removed version does not protect you (`firstier verify` shows it).
 
 `firstier update` does not replace a program that Homebrew installed; it only says whether a newer version exists. This tap follows
-new versions by itself: a pull request with the new version and sums is opened after the signature of the version has been checked
-(see below), and a maintainer merges it. `brew upgrade` brings the new version once that is merged.
+new versions: a branch with the new version and sums is prepared after the signature of the version has been checked (see below),
+and a maintainer merges it. `brew upgrade` brings the new version once that is merged.
 
 ## Remove
 
@@ -55,7 +55,8 @@ brew uninstall firstier
   [minisign](https://jedisct1.github.io/minisign/) signature of `SHA256SUMS` with the public key of the Firstier CLI
   (`RWSAWzh4qnF9wwxfh7ZPlrizHkOV6mQ7Wm41RXMoYlpnlGOVq/9+SQEF`) and its trusted comment for exactly that version, and only then rewrites
   the version, the addresses and the sums. A bad signature, a sum that disagrees, or an older version stops it without a change.
-- `.github/workflows/update-formula.yml` runs it daily, installs and tests the new formula on macOS and Linux, and opens a pull request.
+- `.github/workflows/update-formula.yml` runs it daily, installs and tests the new formula on macOS and Linux, and
+  pushes a branch for a pull request. It never writes to `main`.
 - `.github/workflows/ci.yml` runs on every pull request: `brew style`, `brew audit --strict`, install, test and uninstall on macOS and
   Linux, and the tests of the update script.
 

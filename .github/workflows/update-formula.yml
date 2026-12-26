@@ -2,10 +2,10 @@
 #
 # Why this way, with no new secret and the fewest rights:
 #   - It reads only the public address; update-formula.py verifies the minisign signature with the pinned key before it writes a line.
-#   - The job that holds `contents: write` and `pull-requests: write` is the last one and runs only after the install on macOS and
-#     Linux has passed. The jobs before it have `contents: read`.
-#   - It opens a pull request with the GITHUB_TOKEN of the run and never pushes to main. A person merges it.
-#     (The repository setting "Allow GitHub Actions to create and approve pull requests" has to be on.)
+#   - The job that holds `contents: write` is the last one and runs only after the install on macOS and Linux has passed. The jobs
+#     before it have `contents: read`.
+#   - It pushes a branch and never main. A maintainer opens the pull request from it and merges it. The workflow does not open it
+#     itself: that needs the repository setting that also lets a workflow approve pull requests, and it stays off.
 #
 # Why a schedule: Firstier publishes a version every few days, with no signal that reaches this repository. A daily run finds it within
 # a day and costs a few seconds. GitHub-hosted runners, because the repository is public. GitHub switches a schedule of a public
@@ -53,17 +53,15 @@ jobs:
     with:
       updated-formula: true
 
-  pull-request:
+  branch:
     needs: [update, check]
     if: ${{ needs.update.outputs.changed == 'true' }}
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:
       contents: write
-      pull-requests: write
     env:
       VERSION: ${{ needs.update.outputs.version }}
-      GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -72,7 +70,7 @@ jobs:
         with:
           name: formula
           path: ${{ runner.temp }}/formula
-      - name: Open the pull request
+      - name: Push the branch
         run: |
           set -euo pipefail
           case "$VERSION" in *[!0-9.]*|"") echo "::error::not a version"; exit 1 ;; esac
@@ -89,6 +87,7 @@ jobs:
           git add Formula/firstier.rb
           git commit -m "chore(formula): firstier $VERSION"
           git push origin "$branch"
-          gh pr create --base main --head "$branch" \
-            --title "chore(formula): firstier $VERSION" \
-            --body "Version, URLs and SHA-256 sums taken from https://downloads.firstier.ai/cli/v$VERSION/SHA256SUMS after its minisign signature was verified with the pinned key. Install, test and uninstall passed on macOS and Linux in the run that opened this pull request."
+          {
+            echo "firstier $VERSION is ready on the branch \`$branch\`: signature verified, install, test and uninstall passed on macOS and Linux."
+            echo "Open the pull request: $GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/main...$branch?expand=1"
+          } >> "$GITHUB_STEP_SUMMARY"
