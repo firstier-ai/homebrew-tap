@@ -1,12 +1,18 @@
 class Firstier < Formula
-  desc "Firstier CLI: checks what AI coding agents do before they do it"
+  desc "Checks what AI coding agents do before they do it"
   homepage "https://firstier.ai"
   version "0.1.139"
   license :cannot_represent
 
   on_macos do
-    url "https://downloads.firstier.ai/cli/v0.1.139/firstier-macos-universal"
-    sha256 "2a00d849aea6d63d56decf98512cdbad35514f8e258f3bd1c8fabaf2200b0462"
+    on_arm do
+      url "https://downloads.firstier.ai/cli/v0.1.139/firstier-macos-universal"
+      sha256 "2a00d849aea6d63d56decf98512cdbad35514f8e258f3bd1c8fabaf2200b0462"
+    end
+    on_intel do
+      url "https://downloads.firstier.ai/cli/v0.1.139/firstier-macos-universal"
+      sha256 "2a00d849aea6d63d56decf98512cdbad35514f8e258f3bd1c8fabaf2200b0462"
+    end
   end
 
   on_linux do
@@ -36,12 +42,14 @@ class Firstier < Formula
         firstier setup --remove
         firstier logout
 
-      Update with `brew upgrade firstier`. `firstier update` does not replace a
-      Homebrew installation.
+      Update with `brew upgrade firstier`, then run `firstier setup` again: the hook
+      names the path of the installed program, and that path can change with the version.
+      `firstier update` does not replace a Homebrew installation.
     EOS
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/firstier --version")
+    assert_match "Not signed in", shell_output("#{bin}/firstier status", 1)
   end
 end

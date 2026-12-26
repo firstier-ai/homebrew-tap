@@ -27,7 +27,11 @@ whether the protection holds on this machine. The full documentation comes with 
 ```sh
 brew update
 brew upgrade firstier
+firstier setup
 ```
+
+Run `firstier setup` again after an upgrade: the hook names the path of the installed program. On Linux that is a path with the
+version in it, and a hook that names a removed version does not protect you (`firstier verify` shows it).
 
 `firstier update` does not replace a program that Homebrew installed; it only says whether a newer version exists. This tap follows
 new versions by itself: a pull request with the new version and sums is opened after the signature of the version has been checked
