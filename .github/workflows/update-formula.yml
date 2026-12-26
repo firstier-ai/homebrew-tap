@@ -1,0 +1,94 @@
+# Brings the formula to the version that downloads.firstier.ai/cli announces, by itself.
+#
+# Why this way, with no new secret and the fewest rights:
+#   - It reads only the public address; update-formula.py verifies the minisign signature with the pinned key before it writes a line.
+#   - The job that holds `contents: write` and `pull-requests: write` is the last one and runs only after the install on macOS and
+#     Linux has passed. The jobs before it have `contents: read`.
+#   - It opens a pull request with the GITHUB_TOKEN of the run and never pushes to main. A person merges it.
+#     (The repository setting "Allow GitHub Actions to create and approve pull requests" has to be on.)
+#
+# Why a schedule: Firstier publishes a version every few days, with no signal that reaches this repository. A daily run finds it within
+# a day and costs a few seconds. GitHub-hosted runners, because the repository is public. GitHub switches a schedule of a public
+# repository off after 60 days without any activity in it; the pull requests of this workflow count as activity.
+name: update-formula
+
+on:
+  schedule:
+    - cron: "17 5 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: update-formula
+  cancel-in-progress: false
+
+jobs:
+  update:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      changed: ${{ steps.update.outputs.changed }}
+      version: ${{ steps.update.outputs.version }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-minisign
+      - id: update
+        run: python3 -I scripts/update-formula.py
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        if: ${{ steps.update.outputs.changed == 'true' }}
+        with:
+          name: formula
+          path: Formula/firstier.rb
+          if-no-files-found: error
+          retention-days: 7
+
+  check:
+    needs: update
+    if: ${{ needs.update.outputs.changed == 'true' }}
+    uses: ./.github/workflows/ci.yml
+    with:
+      updated-formula: true
+
+  pull-request:
+    needs: [update, check]
+    if: ${{ needs.update.outputs.changed == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      VERSION: ${{ needs.update.outputs.version }}
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: true
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: formula
+          path: ${{ runner.temp }}/formula
+      - name: Open the pull request
+        run: |
+          set -euo pipefail
+          case "$VERSION" in *[!0-9.]*|"") echo "::error::not a version"; exit 1 ;; esac
+          branch="auto/firstier-$VERSION"
+          if git ls-remote --exit-code --heads origin "$branch" > /dev/null; then
+            echo "Branch $branch exists already; nothing to do."
+            exit 0
+          fi
+          cp "$RUNNER_TEMP/formula/firstier.rb" Formula/firstier.rb
+          if git diff --quiet; then echo "No change against main; nothing to do."; exit 0; fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git switch -c "$branch"
+          git add Formula/firstier.rb
+          git commit -m "chore(formula): firstier $VERSION"
+          git push origin "$branch"
+          gh pr create --base main --head "$branch" \
+            --title "chore(formula): firstier $VERSION" \
+            --body "Version, URLs and SHA-256 sums taken from https://downloads.firstier.ai/cli/v$VERSION/SHA256SUMS after its minisign signature was verified with the pinned key. Install, test and uninstall passed on macOS and Linux in the run that opened this pull request."

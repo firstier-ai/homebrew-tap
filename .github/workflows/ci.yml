@@ -1,0 +1,90 @@
+# Checks the formula on every pull request: style, audit, install, test and uninstall on macOS and Linux, and the tests of the update script.
+# update-formula.yml calls it too, with `updated-formula` set, to check a new version before a pull request is opened for it.
+name: ci
+
+on:
+  pull_request:
+    paths:
+      - Formula/**
+      - scripts/**
+      - tests/**
+      - .github/**
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      updated-formula:
+        description: Take Formula/firstier.rb from the artifact formula instead of the checkout
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}-${{ inputs.updated-formula }}
+  cancel-in-progress: true
+
+jobs:
+  style-and-audit:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ inputs.updated-formula }}
+        with:
+          name: formula
+          path: ${{ runner.temp }}/formula
+      - name: Use the updated formula
+        if: ${{ inputs.updated-formula }}
+        run: cp "$RUNNER_TEMP/formula/firstier.rb" Formula/firstier.rb
+      - uses: Homebrew/actions/setup-homebrew@8cb84bb24421587dec8b6428eaff69339e71b29c # main
+      - name: Style
+        run: brew style firstier-ai/tap
+      - name: Audit
+        run: brew audit --strict --online firstier-ai/tap/firstier
+
+  install:
+    needs: style-and-audit
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ inputs.updated-formula }}
+        with:
+          name: formula
+          path: ${{ runner.temp }}/formula
+      - name: Use the updated formula
+        if: ${{ inputs.updated-formula }}
+        run: cp "$RUNNER_TEMP/formula/firstier.rb" Formula/firstier.rb
+      - uses: Homebrew/actions/setup-homebrew@8cb84bb24421587dec8b6428eaff69339e71b29c # main
+      - name: Install
+        run: brew install --formula firstier-ai/tap/firstier
+      - name: Test
+        run: brew test firstier-ai/tap/firstier
+      - name: Run
+        run: firstier --version
+      - name: Uninstall
+        run: |
+          brew uninstall firstier-ai/tap/firstier
+          if command -v firstier > /dev/null 2>&1; then echo "::error::firstier is still on the path"; exit 1; fi
+
+  script:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup-minisign
+      - name: Tests of the update script
+        run: bash tests/update-formula.test.sh
