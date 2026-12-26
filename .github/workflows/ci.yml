@@ -41,6 +41,8 @@ jobs:
         if: ${{ inputs.updated-formula }}
         run: cp "$RUNNER_TEMP/formula/firstier.rb" Formula/firstier.rb
       - uses: Homebrew/actions/setup-homebrew@8cb84bb24421587dec8b6428eaff69339e71b29c # main
+      - name: Trust the tap
+        run: brew trust --tap firstier-ai/tap
       - name: Style
         run: brew style firstier-ai/tap
       - name: Audit
