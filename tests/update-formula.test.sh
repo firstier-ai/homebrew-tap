@@ -24,20 +24,20 @@ feed()
 }
 old_formula()
 { # an old formula: version 0.1.100 and sums that are not the real ones
-  sed -e 's/0\.1\.139/0.1.100/g' -e 's/sha256 "[0-9a-f]\{64\}"/sha256 "0000000000000000000000000000000000000000000000000000000000000000"/' "$root/Formula/firstier.rb" >"$work/$1.rb"
+  sed -e 's/0\.1\.139/0.1.100/g' -e 's/sha256 "[0-9a-f]\{64\}"/sha256 "0000000000000000000000000000000000000000000000000000000000000000"/' "$fix/firstier.rb" >"$work/$1.rb"
 }
 run() { python3 -I "$script" --formula "$work/$1.rb" --feed-dir "$work/$2"; }
 
 # 1. A newer signed version rewrites version, urls and sums to exactly the committed formula.
 feed f1
 old_formula t1
-run t1 f1 >"$work/out1" 2>&1 && cmp -s "$work/t1.rb" "$root/Formula/firstier.rb" && ok "newer signed version rewrites the formula" || {
+run t1 f1 >"$work/out1" 2>&1 && cmp -s "$work/t1.rb" "$fix/firstier.rb" && ok "newer signed version rewrites the formula" || {
   bad "newer signed version rewrites the formula"
   cat "$work/out1"
 }
 
 # 2. An unchanged version writes nothing (same bytes, no temporary file) and says so.
-cp "$root/Formula/firstier.rb" "$work/t2.rb"
+cp "$fix/firstier.rb" "$work/t2.rb"
 cp "$work/t2.rb" "$work/t2.before"
 out="$(run t2 f1 2>&1)"
 rc=$?
@@ -89,7 +89,7 @@ refused "latest.json against signed sums is refused" t7 f7 "disagree on firstier
 
 # 8. A version older than the formula is refused.
 feed f8
-cp "$root/Formula/firstier.rb" "$work/t8.rb"
+cp "$fix/firstier.rb" "$work/t8.rb"
 sed -i.bak "s/0\.1\.139/0.1.200/g" "$work/t8.rb"
 refused "downgrade is refused" t8 f8 "older than"
 

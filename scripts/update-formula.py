@@ -41,7 +41,8 @@ def load(feed, name):
     if not url.startswith("https://"):
         raise Refused(f"{url} is not https")
     try:
-        with urllib.request.urlopen(url, timeout=30) as r:
+        request = urllib.request.Request(url, headers={"User-Agent": "firstier-homebrew-tap-updater"})
+        with urllib.request.urlopen(request, timeout=30) as r:
             return r.read(MAX_BYTES + 1)[:MAX_BYTES]
     except Exception as e:
         raise Refused(f"cannot load {url}: {e}")
