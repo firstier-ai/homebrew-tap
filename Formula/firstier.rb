@@ -1,28 +1,28 @@
 class Firstier < Formula
   desc "Checks what AI coding agents do before they do it"
   homepage "https://firstier.ai"
-  version "0.1.139"
+  version "0.1.141"
   license :cannot_represent
 
   on_macos do
     on_arm do
-      url "https://downloads.firstier.ai/cli/v0.1.139/firstier-macos-universal"
-      sha256 "2a00d849aea6d63d56decf98512cdbad35514f8e258f3bd1c8fabaf2200b0462"
+      url "https://downloads.firstier.ai/cli/v0.1.141/firstier-macos-universal"
+      sha256 "2c12e4e8b790200fd4f37fb7a8ed7839061e79ef244a423022809c0abb50fb96"
     end
     on_intel do
-      url "https://downloads.firstier.ai/cli/v0.1.139/firstier-macos-universal"
-      sha256 "2a00d849aea6d63d56decf98512cdbad35514f8e258f3bd1c8fabaf2200b0462"
+      url "https://downloads.firstier.ai/cli/v0.1.141/firstier-macos-universal"
+      sha256 "2c12e4e8b790200fd4f37fb7a8ed7839061e79ef244a423022809c0abb50fb96"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://downloads.firstier.ai/cli/v0.1.139/firstier-linux-arm64"
-      sha256 "8b2c61553d0db74f1fb9243b90c6b865b423704af05285bf3cc788284922b7c7"
+      url "https://downloads.firstier.ai/cli/v0.1.141/firstier-linux-arm64"
+      sha256 "177d7844c1e493dcc62f728f97fcce1b9182745f705ea77aa963cdfcc9dd1326"
     end
     on_intel do
-      url "https://downloads.firstier.ai/cli/v0.1.139/firstier-linux-x64"
-      sha256 "ef53579e5ca09141776038a90697616c398c77c60e7d5aef26d5fddedf5bd732"
+      url "https://downloads.firstier.ai/cli/v0.1.141/firstier-linux-x64"
+      sha256 "2f23fa939ff43b4d11cbc00b413fc7856648bfecb0737fc8350c0856114c053f"
     end
   end
 
@@ -42,9 +42,9 @@ class Firstier < Formula
         firstier setup --remove
         firstier logout
 
-      Update with `brew upgrade firstier`, then run `firstier setup` again: the hook
-      names the path of the installed program, and that path can change with the version.
-      `firstier update` does not replace a Homebrew installation.
+      Update with `brew upgrade firstier`. The hook entry names the link of Homebrew,
+      so it stays valid. If `firstier verify` reports a missing program after an
+      upgrade (an entry made by a version before 0.1.141), run `firstier setup` again.
     EOS
   end
 

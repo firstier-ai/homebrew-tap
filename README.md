@@ -20,20 +20,21 @@ firstier setup
 ```
 
 `firstier setup` enters the Firstier hook into Claude Code. `firstier setup codex` does the same for Codex. `firstier verify` says
-whether the protection holds on this machine. The full documentation comes with your Firstier organization.
+whether the protection holds on this machine.
 
 ## Update
 
 ```sh
 brew update
 brew upgrade firstier
-firstier setup
 ```
 
-Run `firstier setup` again after an upgrade: the hook names the path of the installed program. On Linux that is a path with the
-version in it, and a hook that names a removed version does not protect you (`firstier verify` shows it).
+Since 0.1.141, `firstier setup` enters the link that Homebrew keeps (`<prefix>/bin/firstier`) into the hook, not the folder of one
+version, so the entry stays valid after `brew upgrade`. An entry made by an older version names the folder of that version, which
+`brew upgrade` removes, and then the hook does not protect you. Run `firstier setup` once more after upgrading from such a version;
+`firstier verify` shows whether the hook works.
 
-`firstier update` does not replace a program that Homebrew installed; it only says whether a newer version exists. This tap follows
+`firstier update` does not replace a program that Homebrew installed; it names `brew upgrade firstier`. This tap follows
 new versions: a branch with the new version and sums is prepared after the signature of the version has been checked (see below),
 and a maintainer merges it. `brew upgrade` brings the new version once that is merged.
 
