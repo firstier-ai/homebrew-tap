@@ -81,6 +81,30 @@ jobs:
           brew uninstall firstier-ai/tap/firstier
           if command -v firstier > /dev/null 2>&1; then echo "::error::firstier is still on the path"; exit 1; fi
 
+  upgrade:
+    needs: style-and-audit
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-24.04]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        if: ${{ inputs.updated-formula }}
+        with:
+          name: formula
+          path: ${{ runner.temp }}/formula
+      - name: Use the updated formula
+        if: ${{ inputs.updated-formula }}
+        run: cp "$RUNNER_TEMP/formula/firstier.rb" Formula/firstier.rb
+      - uses: Homebrew/actions/setup-homebrew@8cb84bb24421587dec8b6428eaff69339e71b29c # main
+      - name: Upgrade from 0.1.140 and follow the hook entry
+        run: bash tests/upgrade.test.sh
+
   script:
     runs-on: ubuntu-24.04
     timeout-minutes: 10
