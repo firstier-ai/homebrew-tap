@@ -48,6 +48,7 @@ echo "ok: the entry $entry_now survives an upgrade"
 
 echo "== remove"
 firstier setup --remove || true
-brew uninstall --formula firstier-ai/tap/firstier
+brew uninstall --force --formula firstier-ai/tap/firstier
+[ ! -e "$prefix/Cellar/firstier" ] || { echo "FAIL: a version folder is left"; exit 1; }
 hash -r
 if command -v firstier > /dev/null 2>&1; then echo "FAIL: firstier is still on the path"; exit 1; fi
