@@ -1,28 +1,28 @@
 class Firstier < Formula
   desc "Checks what AI coding agents do before they do it"
   homepage "https://firstier.ai"
-  version "0.1.141"
+  version "0.1.144"
   license :cannot_represent
 
   on_macos do
     on_arm do
-      url "https://downloads.firstier.ai/cli/v0.1.141/firstier-macos-universal"
-      sha256 "2c12e4e8b790200fd4f37fb7a8ed7839061e79ef244a423022809c0abb50fb96"
+      url "https://downloads.firstier.ai/cli/v0.1.144/firstier-macos-universal"
+      sha256 "07ea453110c95ec397eb7b5b2f5ffeb945971aefa5a5a051a34167cfb2a23289"
     end
     on_intel do
-      url "https://downloads.firstier.ai/cli/v0.1.141/firstier-macos-universal"
-      sha256 "2c12e4e8b790200fd4f37fb7a8ed7839061e79ef244a423022809c0abb50fb96"
+      url "https://downloads.firstier.ai/cli/v0.1.144/firstier-macos-universal"
+      sha256 "07ea453110c95ec397eb7b5b2f5ffeb945971aefa5a5a051a34167cfb2a23289"
     end
   end
 
   on_linux do
     on_arm do
-      url "https://downloads.firstier.ai/cli/v0.1.141/firstier-linux-arm64"
-      sha256 "177d7844c1e493dcc62f728f97fcce1b9182745f705ea77aa963cdfcc9dd1326"
+      url "https://downloads.firstier.ai/cli/v0.1.144/firstier-linux-arm64"
+      sha256 "d73d49928f801cf0857383940e4dce06af1e6cf026d3c565a52a64137eebae28"
     end
     on_intel do
-      url "https://downloads.firstier.ai/cli/v0.1.141/firstier-linux-x64"
-      sha256 "2f23fa939ff43b4d11cbc00b413fc7856648bfecb0737fc8350c0856114c053f"
+      url "https://downloads.firstier.ai/cli/v0.1.144/firstier-linux-x64"
+      sha256 "bc407e13b216e3fe1f53d37bde1526a20347dc47c6232c8db6a620679de1cc8d"
     end
   end
 
